@@ -1,54 +1,53 @@
-# Mesa de ayuda · Tickets de soporte
+![Mesa · Soporte técnico en tiempo real](./docs/portada.svg)
 
-Una biblioteca reporta que su catálogo está fuera de línea. El equipo de TI ve la incidencia, responde y cambia su estado. El departamento puede seguir la conversación y consultar el historial de tickets cerrados.
+# Mesa de ayuda
 
-**Next.js y React** para los paneles · **Express y Socket.IO** para la API y los eventos · **MySQL** para persistencia · **SQLite en memoria** para la demostración
+Una biblioteca pierde el acceso al catálogo. El equipo de TI recibe la incidencia, confirma a quién afecta y registra la solución. **Mesa reúne la conversación, la prioridad y los cambios de estado de cada ticket** en una bandeja que se actualiza sin recargar la página.
 
-![Panel de TI con incidencias ficticias de dos departamentos](./docs/panel.png)
+[Ejecutar la demo](#demo-local) · [Arquitectura](./docs/arquitectura.md) · [API y eventos](./docs/api.md) · [Pruebas](#verificación) · [Contribuir](./CONTRIBUTING.md)
 
-## Prueba en dos minutos
+[![Bandeja de TI con búsqueda, filtros y datos de demostración](./docs/panel.png)](./docs/panel.png)
 
-Necesitas Node.js 24 y npm. Desde la raíz del repositorio abre dos terminales.
+[Ver el acceso](./docs/acceso.png) · [Abrir una conversación](./docs/conversacion.png) · [Vista para teléfono](./docs/movil.png)
 
-**Terminal 1 · API y datos de ejemplo**
+## Demo local
+
+Con **Node.js 24 y npm**, desde la raíz del proyecto ejecuta
 
 ```sh
-cd backend
-npm ci
-npm test
+npm run setup
 npm run demo
 ```
 
-**Terminal 2 · Interfaz**
+Abre [localhost:3000](http://localhost:3000). La terminal muestra una **contraseña temporal** compartida por las cuentas de ejemplo. Al detener la aplicación se descartan las conversaciones de prueba. La demo utiliza SQLite en memoria y mantiene desactivado el análisis externo.
+
+| Entra como | Qué probar |
+| --- | --- |
+| `biblioteca@example.test` | Reporta una incidencia con el botón **Nuevo ticket**. |
+| `ti@example.test` | En otra ventana privada, responde al ticket, cámbialo a **En proceso** y después a **Cerrado**. |
+| `servicios@example.test` | Comprueba que el departamento tenga su propia bandeja. |
+
+Para cambiar de cuenta, cierra la sesión anterior. Detén la demo con Ctrl+C. Si ocupas los puertos 3000 o 3001 con otra aplicación, libéralos antes de iniciar.
+
+## Decisiones de implementación
+
+| Problema | Solución | Código |
+| --- | --- | --- |
+| Dos personas intentan cerrar la misma incidencia | Lectura y escritura en una transacción. Un cambio repetido se rechaza. | [Controlador](./backend/src/controllers/ticketsController.js) |
+| El historial falla después de actualizar el ticket | El estado y su registro se confirman juntos. | [Transacciones](./backend/src/config/db.js) |
+| Un usuario vuelve después de perder la conexión | El cliente vuelve a leer el recurso por HTTP al reconectar. | [Sincronización](./frontend/src/lib/useResource.js) |
+| Cada departamento debe ver solo sus conversaciones | La API verifica el rol y el propietario. Socket.IO comprueba el acceso antes de entrar a la sala. | [Servidor](./backend/src/app.js) |
+
+## Verificación
 
 ```sh
-cd frontend
-npm ci
-npm run dev
+npm run check
 ```
 
-Abre [localhost:3000](http://localhost:3000). Usa la contraseña temporal que imprime la primera terminal. Cada reinicio crea una contraseña nueva y restablece los datos de ejemplo.
+El comando ejecuta las [pruebas de API, base de datos y Socket.IO](./backend/test/soporte.test.js), las [pruebas de la bandeja](./frontend/test/inbox.test.mjs), ESLint sin advertencias y la compilación de Next.js. Los casos incluyen un fallo simulado al escribir el historial, cierres concurrentes y búsqueda de folios con ceros iniciales.
 
-| Cuenta de prueba | Recorrido |
-| --- | --- |
-| `biblioteca@example.test` | Registra un ticket y abre su conversación. |
-| `ti@example.test` | En otra ventana privada, responde, cambia el estado a **En proceso** y cierra el caso. |
-| `servicios@example.test` | Comprueba que solo aparezcan los tickets de Servicios Escolares. |
+## Datos persistentes
 
-La demostración se ejecuta en la máquina local. No necesita MySQL, una cuenta de IA ni credenciales reales.
+Para usar MySQL, consulta la [guía de configuración](./docs/configuracion.md). El [esquema SQL](./backend/database/schema.sql) describe las cinco tablas. La suite local verifica el comportamiento con SQLite. La configuración con MySQL requiere su propia prueba de integración antes de un despliegue.
 
-## Cómo funciona
-
-- [Acceso por rol](./backend/src/middleware/authMiddleware.js). La API verifica la cookie de sesión. La interfaz consulta el rol en `/api/auth/me`.
-- [Eventos en tiempo real](./backend/src/app.js). Los cambios se envían a TI y al departamento correspondiente. La conversación se transmite a quienes tienen acceso al ticket abierto.
-- [Atención de incidencias](./backend/src/controllers/ticketsController.js). Se registran respuestas, cambios de estado y fechas de cierre.
-- [Prueba de integración](./backend/test/soporte.test.js). Recorre la API con tres cuentas, comprueba el aislamiento entre departamentos y prueba el cierre de un caso.
-
-## Configuración opcional con MySQL
-
-1. Crea una base de pruebas vacía e importa [el esquema](./backend/database/schema.sql). El modo local usa el mismo esquema en memoria.
-2. Copia [backend/.env.example](./backend/.env.example) a `backend/.env` y asigna los datos de la conexión y un valor nuevo para `JWT_SECRET`. Puedes generarlo con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
-3. Crea cuentas de prueba en `departamentos` con nombre, correo, rol `ADMIN_TI` o `DEPARTAMENTO` y un hash bcrypt en `password_hash`. El script `node hash.js` en `backend` lee la contraseña desde la variable de entorno `PASSWORD`.
-4. Inicia la API con `npm start` en `backend` y la interfaz con `npm run dev` en `frontend`. Usa los puertos locales 3001 y 3000 respectivamente.
-
-Si se configura `OPENROUTER_API_KEY`, el [analizador](./backend/src/utils/analizadorIA.js) envía el asunto, parte de la descripción, tipo, prioridad y sistema afectado a un servicio externo. Usa únicamente datos que puedas compartir. Sin esa clave, o si el servicio falla, se conserva la prioridad elegida por quien reporta.
+El análisis con OpenRouter es opcional. Revisa [qué datos saldrían de tu servidor](./docs/configuracion.md#clasificación-opcional) antes de habilitarlo.

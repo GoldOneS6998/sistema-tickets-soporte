@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">Mesa</title>
+  <desc id="desc">Soporte técnico en tiempo real. Next.js   /   Express   /   Socket.IO   /   SQL</desc>
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#5de6c4" opacity=".24"/></pattern>
+    <linearGradient id="fade"><stop stop-color="#11243a"/><stop offset="1" stop-color="#11243a" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="22" fill="#11243a"/>
+  <rect width="510" x="670" y="12" height="296" fill="url(#dots)"/>
+  <rect width="230" x="669" height="320" fill="url(#fade)"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <path stroke="#5de6c4" stroke-width="7" stroke-linecap="round" d="M64 60h47"/>
+    <text x="62" y="150" font-size="76" font-weight="700" fill="#fff" letter-spacing="-3">Mesa</text>
+    <text x="65" y="201" font-size="30" fill="#ebf1f7">Soporte técnico en tiempo real</text>
+    <text x="66" y="263" font-size="21" font-weight="600" fill="#5de6c4" xml:space="preserve">Next.js   /   Express   /   Socket.IO   /   SQL</text>
+  </g>
+  <g transform="translate(948 160)" fill="none" stroke="#5de6c4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-9)"><rect x="-122" y="-90" width="196" height="128" rx="13" fill="#193853"/><path d="M-90-54h125M-90-32h50"/><rect x="-61" y="-18" width="191" height="119" rx="16" fill="#11243a"/><path d="M-30 17h79m-79 20h58"/><circle cx="81" cy="59" r="34" fill="#5de6c4"/><path stroke="#11243a" stroke-width="8" d="M65 60l11 10 20-22"/></g>
+  </g>
+</svg>
