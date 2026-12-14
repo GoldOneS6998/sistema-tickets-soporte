@@ -1,0 +1,17 @@
+{
+  "name": "mesa-soporte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mesa de ayuda con conversaciones en tiempo real y permisos por departamento",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "npm ci --prefix backend --ignore-scripts && npm ci --prefix frontend --ignore-scripts",
+    "demo": "node scripts/demo.js",
+    "test": "npm test --prefix backend && node --test frontend/test/*.test.mjs",
+    "lint": "npm run lint --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "check": "npm test && npm run lint && npm run build"
+  }
+}
