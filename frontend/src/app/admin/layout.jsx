@@ -12,18 +12,9 @@ export default function AdminLayout({ children }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-    /* SOCKET CONNECTION */
   useEffect(() => {
     socket.connect();
-
-    socket.on("connect", () => {
-      console.log("Socket Admin conectado:", socket.id);
-    });
-
-    return () => {
-      socket.disconnect();
-      console.log("Socket Admin desconectado");
-    };
+    return () => { socket.disconnect(); };
   }, []);
 
   const handleLogout = async () => {

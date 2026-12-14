@@ -17,25 +17,23 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
 
-    const res = await fetch("http://localhost:3001/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ email, password }),
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      setError(data.message || "Error al iniciar sesión");
+    try {
+      const res = await fetch("http://localhost:3001/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.message || "Error al iniciar sesión");
+        return;
+      }
+      router.replace(data.usuario.rol === "ADMIN_TI" ? "/admin" : "/usuario");
+    } catch {
+      setError("No hay conexión con la API de soporte.");
+    } finally {
       setLoading(false);
-      return;
-    }
-
-    if (data.usuario.rol === "ADMIN_TI") {
-      router.replace("/admin");
-    } else {
-      router.replace("/usuario");
     }
   };
 

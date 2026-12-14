@@ -90,6 +90,7 @@ export default function NuevoTicketPage() {
             <input
               type="text"
               name="asunto"
+              maxLength={200}
               placeholder="Describe brevemente el problema"
               className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition text-slate-800"
               value={form.asunto}
@@ -165,6 +166,7 @@ export default function NuevoTicketPage() {
             <input
               type="text"
               name="sistema_afectado"
+              maxLength={150}
               placeholder="Ej: Sistema de ventas"
               className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition text-slate-800"
               value={form.sistema_afectado}

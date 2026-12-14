@@ -7,14 +7,14 @@ exports.getAllTickets = async (req, res) => {
   try {
     const [tickets] = await pool.query(
       `
-      SELECT 
+      SELECT
         t.*,
         d.nombre AS departamento
       FROM tickets t
       JOIN departamentos d ON t.departamento_id = d.id
       WHERE t.estado IN ('Abierto', 'En proceso')
-      ORDER BY 
-        CASE 
+      ORDER BY
+        CASE
           WHEN t.urgencia_detectada = 1 THEN 0
           WHEN t.prioridad = 'Alta' THEN 1
           WHEN t.prioridad = 'Media' THEN 2
@@ -42,7 +42,7 @@ exports.getTicketById = async (req, res) => {
   try {
     const [[ticket]] = await pool.query(
       `
-      SELECT 
+      SELECT
         t.*,
         d.nombre AS departamento
       FROM tickets t
@@ -81,8 +81,8 @@ exports.updateEstado = async (req, res) => {
   const { id } = req.params;
   const { estado } = req.body;
 
-  if (!estado) {
-    return res.status(400).json({ message: "Estado requerido" });
+  if (!["Abierto", "En proceso", "Cerrado"].includes(estado)) {
+    return res.status(400).json({ message: "Estado inválido" });
   }
 
   try {
@@ -110,7 +110,7 @@ exports.updateEstado = async (req, res) => {
     // 🔥 1. Actualizar ticket
     await pool.query(
       `
-      UPDATE tickets 
+      UPDATE tickets
       SET estado = ?, fecha_cierre = ?
       WHERE id = ?
       `,
@@ -120,7 +120,7 @@ exports.updateEstado = async (req, res) => {
     // 🔥 2. Guardar historial
     await pool.query(
       `
-      INSERT INTO historial_estados 
+      INSERT INTO historial_estados
       (ticket_id, estado_anterior, estado_nuevo, cambiado_por)
       VALUES (?, ?, ?, 'TI Administrador')
       `,
@@ -130,7 +130,7 @@ exports.updateEstado = async (req, res) => {
     // 🔥 3. Obtener ticket actualizado
     const [[ticketCompleto]] = await pool.query(
       `
-      SELECT 
+      SELECT
         t.*,
         d.nombre AS departamento
       FROM tickets t
@@ -151,7 +151,8 @@ exports.updateEstado = async (req, res) => {
     });
 
     // 🔥 6. Emitir evento global SIEMPRE
-    io.emit("ticketActualizadoGlobal", ticketCompleto);
+    io.to("admin").to("departamento:" + ticketCompleto.departamento_id)
+      .emit("ticketActualizadoGlobal", ticketCompleto);
 
     res.json({ message: "Estado actualizado correctamente" });
 
@@ -192,7 +193,7 @@ exports.responderTicket = async (req, res) => {
     // 1️⃣ Insertamos respuesta
     const [result] = await pool.query(
       `
-      INSERT INTO respuestas 
+      INSERT INTO respuestas
       (ticket_id, autor, contenido, es_respuesta_ti)
       VALUES (?, 'TI', ?, TRUE)
       `,
@@ -265,6 +266,7 @@ exports.deleteTicketCerrado = async (req, res) => {
   try {
     const { id } = req.params;
 
+    const [[owner]] = await pool.query("SELECT departamento_id FROM tickets WHERE id = ?", [id]);
     const [result] = await pool.query(
       `DELETE FROM tickets
        WHERE id = ? AND estado = 'Cerrado'`,
@@ -277,7 +279,7 @@ exports.deleteTicketCerrado = async (req, res) => {
       });
     }
     const io = req.app.get("io");
-    io.emit("ticketEliminado", id);
+    io.to("admin").to("departamento:" + owner.departamento_id).emit("ticketEliminado", Number(id));
 
     res.json({ message: "Ticket eliminado correctamente" });
 
@@ -338,7 +340,7 @@ exports.deleteRespuesta = async (req, res) => {
     // 🔥 Emitir evento
     const io = req.app.get("io");
     console.log("Emitir respuestaEliminada al ticket:", ticketId);
-    io.to(ticketId.toString()).emit("respuestaEliminada", id);
+    io.to(ticketId.toString()).emit("respuestaEliminada", Number(id));
 
     res.json({ message: "Respuesta eliminada correctamente" });
 
@@ -347,5 +349,3 @@ exports.deleteRespuesta = async (req, res) => {
     res.status(500).json({ message: "Error al eliminar respuesta" });
   }
 };
-
-

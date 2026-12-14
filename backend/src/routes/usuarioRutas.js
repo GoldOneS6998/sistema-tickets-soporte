@@ -17,27 +17,36 @@ router.post(
         return res.status(400).json({ message: "Faltan campos requeridos" });
       }
 
+      if (!["Alta", "Media", "Baja"].includes(prioridad_usuario) ||
+          ![asunto, descripcion, tipo].every(value => typeof value === "string" && value.trim()) ||
+          asunto.length > 200 || tipo.length > 100 ||
+          (sistema_afectado != null && (typeof sistema_afectado !== "string" || sistema_afectado.length > 150))) {
+        return res.status(400).json({ message: "Revisa la prioridad y el contenido del ticket" });
+      }
+
       let resultadoIA = null;
       let prioridadFinal = prioridad_usuario;
       let urgencia = 0;
 
-      try {
-        resultadoIA = await analizarTicket({
-          asunto,
-          descripcion,
-          tipo,
-          prioridad_usuario,
-          sistema_afectado,
-        });
+      if (process.env.OPENROUTER_API_KEY) {
+        try {
+          resultadoIA = await analizarTicket({
+            asunto,
+            descripcion,
+            tipo,
+            prioridad_usuario,
+            sistema_afectado,
+          });
 
-        if (resultadoIA?.urgenciaDetectada) {
-          prioridadFinal = resultadoIA.prioridadSugerida || "Alta";
-          urgencia = 1;
-        } else if (resultadoIA?.prioridadSugerida) {
-          prioridadFinal = resultadoIA.prioridadSugerida;
+          if (resultadoIA?.urgenciaDetectada) {
+            prioridadFinal = resultadoIA.prioridadSugerida || "Alta";
+            urgencia = 1;
+          } else if (resultadoIA?.prioridadSugerida) {
+            prioridadFinal = resultadoIA.prioridadSugerida;
+          }
+        } catch (iaError) {
+          console.error("Error IA:", iaError.message);
         }
-      } catch (iaError) {
-        console.error("Error IA:", iaError.message);
       }
 
       const [result] = await pool.query(
@@ -83,7 +92,7 @@ router.post(
 
       const io = req.app.get("io");
       if (io) {
-        io.emit("nuevoTicket", ticketCreado);
+        io.to("admin").to("departamento:" + departamento_id).emit("nuevoTicket", ticketCreado);
       }
 
       res.status(201).json({
@@ -121,9 +130,10 @@ router.get(
 
       const [tickets] = await pool.query(
         `
-        SELECT 
+        SELECT
           id,
           asunto,
+          descripcion,
           estado,
           prioridad_usuario,
           prioridad,
@@ -210,8 +220,8 @@ router.post(
 
       const [[ticket]] = await pool.query(
         `
-        SELECT estado 
-        FROM tickets 
+        SELECT estado
+        FROM tickets
         WHERE id = ? AND departamento_id = ?
         `,
         [id, departamento_id]

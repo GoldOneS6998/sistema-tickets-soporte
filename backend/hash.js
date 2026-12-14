@@ -1,7 +1,4 @@
 const bcrypt = require("bcryptjs");
-
-const password = "Skrillex"; // la que tú quieras
-
-bcrypt.hash(password, 10).then((hash) => {
-  console.log(hash);
-});
+const password = process.env.PASSWORD;
+if (!password) throw new Error("Define PASSWORD para generar un hash local.");
+console.log(bcrypt.hashSync(password, 12));

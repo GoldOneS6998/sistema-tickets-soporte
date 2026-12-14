@@ -61,7 +61,9 @@ export default function DetalleTicket() {
 useEffect(() => {
   if (!id) return;
 
-  socket.emit("joinTicket", id);
+  const join = () => socket.emit("joinTicket", id);
+    if (socket.connected) join();
+    socket.on("connect", join);
 
   socket.on("nuevaRespuesta", (nueva) => {
     setRespuestas((prev) => {
@@ -69,7 +71,7 @@ useEffect(() => {
       return [...prev, nueva];
     });
   });
-  
+
 socket.on("respuestaEliminada", (respuestaId) => {
   console.log("Evento recibido en usuario:", respuestaId);
 
@@ -89,7 +91,9 @@ socket.on("estadoActualizado", (data) => {
 });
 
   return () => {
-    socket.off("nuevaRespuesta");
+    socket.off("connect", join);
+      if (socket.connected) socket.emit("leaveTicket");
+      socket.off("nuevaRespuesta");
     socket.off("respuestaEliminada");
     socket.off("estadoActualizado");
   };

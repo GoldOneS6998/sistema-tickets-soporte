@@ -18,6 +18,7 @@ async function llamarOpenRouter(prompt) {
 
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
+    signal: AbortSignal.timeout(8000),
     headers: {
       "Content-Type": "application/json",
       "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
@@ -38,8 +39,7 @@ async function llamarOpenRouter(prompt) {
   });
 
   if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`OpenRouter respondió ${res.status}: ${err}`);
+    throw new Error(`OpenRouter respondió ${res.status}`);
   }
 
   const data = await res.json();
@@ -89,7 +89,7 @@ Reglas:
     prioridadSugerida: PRIORIDADES.includes(analisis.prioridad_sugerida)
       ? analisis.prioridad_sugerida
       : prioridadUsuario,
-    urgenciaDetectada: Boolean(analisis.urgencia_detectada),
+    urgenciaDetectada: analisis.urgencia_detectada === true,
     palabrasClave: limpiarTexto(analisis.palabras_clave || "", 255),
   };
 }

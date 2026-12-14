@@ -1,43 +1,32 @@
 import { NextResponse } from "next/server";
-import { jwtVerify } from "jose";
 
 export async function proxy(request) {
   const token = request.cookies.get("token")?.value;
-  const { pathname } = request.nextUrl;
-
-  if (!token && (pathname.startsWith("/admin") || pathname.startsWith("/usuario"))) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
-
+  const path = request.nextUrl.pathname;
+  let home;
   if (token) {
     try {
-      const secret = new TextEncoder().encode("PonganAlvaritoGOD");
-      const { payload } = await jwtVerify(token, secret);
-
-      const { rol } = payload;
-
-      if (pathname.startsWith("/admin") && rol !== "ADMIN_TI") {
-        return NextResponse.redirect(new URL("/usuario/tickets", request.url));
+      const res = await fetch("http://localhost:3001/api/auth/me", {
+        headers: { cookie: "token=" + encodeURIComponent(token) },
+        cache: "no-store",
+        signal: AbortSignal.timeout(3000),
+      });
+      if (res.ok) {
+        const { rol } = await res.json();
+        if (rol === "ADMIN_TI") home = "/admin";
+        if (rol === "DEPARTAMENTO") home = "/usuario";
       }
-
-      if (pathname.startsWith("/usuario") && rol !== "DEPARTAMENTO") {
-        return NextResponse.redirect(new URL("/admin", request.url));
-      }
-
-      if (pathname === "/login") {
-        if (rol === "ADMIN_TI") {
-          return NextResponse.redirect(new URL("/admin", request.url));
-        } else {
-          return NextResponse.redirect(new URL("/usuario/tickets", request.url));
-        }
-      }
-
-    } catch (error) {
-      return NextResponse.redirect(new URL("/login", request.url));
+    } catch {
+      // Si la API no responde, la pantalla de acceso sigue disponible.
     }
   }
 
-  return NextResponse.next();
+  if (!home) {
+    return path === "/login" ? NextResponse.next() : NextResponse.redirect(new URL("/login", request.url));
+  }
+  return path === home || path.startsWith(home + "/")
+    ? NextResponse.next()
+    : NextResponse.redirect(new URL(home, request.url));
 }
 
 export const config = {

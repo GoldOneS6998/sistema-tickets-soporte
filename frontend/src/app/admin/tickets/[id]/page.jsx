@@ -68,7 +68,9 @@ export default function TicketDetailPage() {
   useEffect(() => {
     if (!id) return;
 
-    socket.emit("joinTicket", id);
+    const join = () => socket.emit("joinTicket", id);
+    if (socket.connected) join();
+    socket.on("connect", join);
 
     socket.on("nuevaRespuesta", (nueva) => {
       setRespuestas((prev) => {
@@ -100,6 +102,8 @@ export default function TicketDetailPage() {
 
 
     return () => {
+      socket.off("connect", join);
+      if (socket.connected) socket.emit("leaveTicket");
       socket.off("nuevaRespuesta");
       socket.off("respuestaEliminada");
       socket.off("estadoActualizado");

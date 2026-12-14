@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { obtenerMisTickets } from "@/services/ticketsService";
 import { formatDate } from "@/utils/formatDate";
-import { Search, Ticket, ticket } from "lucide-react";
+import { Search, Ticket } from "lucide-react";
 import socket from "@/lib/socket";
 
 export default function UsuarioPage() {
