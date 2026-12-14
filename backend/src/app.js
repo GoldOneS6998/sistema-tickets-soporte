@@ -13,7 +13,12 @@ if (!process.env.JWT_SECRET) throw new Error("Configura JWT_SECRET en backend/.e
 const app = express();
 const corsOptions = { origin: "http://localhost:3000", credentials: true };
 app.use(cors(corsOptions));
+app.disable("x-powered-by");
 app.use(express.json());
+app.use("/api", (_req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 app.use(cookieParser());
 
 const server = http.createServer(app);
@@ -61,6 +66,17 @@ app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/tickets", require("./routes/ticketsRoutes"));
 app.use("/api/usuario", require("./routes/usuarioRutas"));
 app.get("/", (req, res) => res.json({ servicio: "Tickets de soporte", estado: "activo" }));
+
+app.use((_req, res) => res.status(404).json({ message: "Ruta no encontrada" }));
+app.use((error, _req, res, next) => {
+  if (res.headersSent) return next(error);
+  if (error.type === "entity.parse.failed") return res.status(400).json({ message: "JSON inválido" });
+  if (error.status >= 400 && error.status < 500) {
+    return res.status(error.status).json({ message: error.message });
+  }
+  console.error("Fallo en la API", error.code ?? error.name);
+  res.status(500).json({ message: "No se pudo completar la operación" });
+});
 
 if (require.main === module) {
   const port = process.env.PORT || 3001;

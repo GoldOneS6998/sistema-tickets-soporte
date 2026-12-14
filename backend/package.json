@@ -1,5 +1,5 @@
 {
-  "name": "backend",
+  "name": "mesa-api",
   "version": "1.0.0",
   "main": "src/app.js",
   "scripts": {
@@ -8,12 +8,9 @@
     "demo": "node src/demo.js",
     "test": "node --test"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "API de soporte y distribución de eventos por departamento",
   "dependencies": {
-    "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -24,6 +21,8 @@
     "socket.io": "^4.8.3"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11"
-  }
+    "nodemon": "^3.1.11",
+    "socket.io-client": "4.8.3"
+  },
+  "private": true
 }

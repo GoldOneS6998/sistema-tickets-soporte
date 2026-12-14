@@ -3,12 +3,15 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 exports.login = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
+  if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
+    return res.status(400).json({ message: "Correo y contraseña requeridos" });
+  }
 
   try {
     const [rows] = await pool.query(
       "SELECT * FROM departamentos WHERE email = ? AND activo = TRUE",
-      [email]
+      [email.trim().toLowerCase()]
     );
 
     if (rows.length === 0) {
@@ -52,7 +55,7 @@ exports.login = async (req, res) => {
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("Fallo al iniciar sesión", error.code ?? error.name);
     res.status(500).json({ message: "Error del servidor" });
   }
 };

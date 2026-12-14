@@ -1,15 +1,13 @@
-# Node
 node_modules/
 .env
-.env.local
-
-# Logs
-npm-debug.log*
-
-# Next
+.env.*
+!.env.example
+*.pem
+*.log
+coverage/
 .next/
 out/
-
-# OS
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db

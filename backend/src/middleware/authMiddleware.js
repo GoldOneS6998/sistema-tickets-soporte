@@ -1,6 +1,5 @@
 const jwt = require("jsonwebtoken");
 
-// 1️⃣ Solo verifica token
 exports.verifyToken = (req, res, next) => {
   const token = req.cookies.token;
 
@@ -17,7 +16,6 @@ exports.verifyToken = (req, res, next) => {
   }
 };
 
-// 2️⃣ Solo Admin TI
 exports.requireAdmin = (req, res, next) => {
   if (req.usuario.rol !== "ADMIN_TI") {
     return res.status(403).json({ message: "Acceso solo para Admin TI" });
@@ -25,7 +23,6 @@ exports.requireAdmin = (req, res, next) => {
   next();
 };
 
-// 3️⃣ Solo Departamento
 exports.requireDepartamento = (req, res, next) => {
   if (req.usuario.rol !== "DEPARTAMENTO") {
     return res.status(403).json({ message: "Acceso solo para Departamentos" });
