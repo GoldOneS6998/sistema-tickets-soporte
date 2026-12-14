@@ -1,190 +1,50 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { ArrowLeft, Send } from "lucide-react";
+import { api } from "@/services/ticketsService";
 
-export default function NuevoTicketPage() {
+export default function NewTicket() {
   const router = useRouter();
-
-  const [form, setForm] = useState({
-    asunto: "",
-    descripcion: "",
-    tipo: "Soporte General",
-    prioridad_usuario: "Media",
-    sistema_afectado: "",
-  });
-
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  async function create(event) {
+    event.preventDefault();
     setError("");
-    setLoading(true);
-
+    setBusy(true);
     try {
-      const res = await fetch("http://localhost:3001/api/usuario/tickets", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify(form),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.message || "Error al crear ticket");
-        setLoading(false);
-        return;
-      }
-
-      router.push("/usuario");
-      router.refresh();
+      await api("/usuario/tickets", { method: "POST", body: Object.fromEntries(new FormData(event.currentTarget)) });
+      router.replace("/usuario");
     } catch (err) {
-      setError("Error del servidor");
+      setError(err.message);
+      setBusy(false);
     }
-
-    setLoading(false);
-  };
-
-  const prioridadColor = {
-    Baja: "bg-gray-500",
-    Media: "bg-orange-500",
-    Alta: "bg-red-600",
-  };
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 p-8">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-3xl mx-auto bg-white p-8 rounded-2xl shadow-xl"
-      >
-        <h1 className="text-3xl font-bold mb-8 text-slate-800">
-          🎫 Crear Nuevo Ticket
-        </h1>
-
-        {error && (
-          <div className="bg-red-100 text-red-700 p-3 rounded-lg mb-6 text-sm">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-
-          {/* Asunto */}
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-2">
-              Asunto
-            </label>
-            <input
-              type="text"
-              name="asunto"
-              maxLength={200}
-              placeholder="Describe brevemente el problema"
-              className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition text-slate-800"
-              value={form.asunto}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          {/* Descripción */}
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-2">
-              Descripción
-            </label>
-            <textarea
-              name="descripcion"
-              placeholder="Explica detalladamente la situación"
-              rows={4}
-              className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition text-slate-800"
-              value={form.descripcion}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          {/* Tipo */}
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-2">
-              Tipo de Solicitud
-            </label>
-            <select
-              name="tipo"
-              className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition text-slate-800"
-              value={form.tipo}
-              onChange={handleChange}
-            >
-              <option>Soporte General</option>
-              <option>Problema Técnico</option>
-              <option>Consulta</option>
-              <option>Sugerencia</option>
-            </select>
-          </div>
-
-          {/* Prioridad */}
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-2">
-              Prioridad
-            </label>
-
-            <div className="flex gap-4">
-              {["Baja", "Media", "Alta"].map((nivel) => (
-                <button
-                  type="button"
-                  key={nivel}
-                  onClick={() =>
-                    setForm({ ...form, prioridad_usuario: nivel })
-                  }
-                  className={`flex-1 py-2 rounded-lg text-white font-semibold transition-all duration-300 ${form.prioridad_usuario === nivel
-                      ? `${prioridadColor[nivel]} scale-105 shadow-lg`
-                      : "bg-slate-300 text-slate-700"
-                    }`}
-                >
-                  {nivel}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Sistema afectado */}
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-2">
-              Sistema Afectado (Opcional)
-            </label>
-            <input
-              type="text"
-              name="sistema_afectado"
-              maxLength={150}
-              placeholder="Ej: Sistema de ventas"
-              className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition text-slate-800"
-              value={form.sistema_afectado}
-              onChange={handleChange}
-            />
-          </div>
-
-          {/* Botón */}
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            type="submit"
-            disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-all duration-300 font-semibold shadow-md"
-          >
-            {loading ? "Creando ticket..." : "Crear Ticket"}
-          </motion.button>
-        </form>
-      </motion.div>
-    </div>
+    <section className="compose">
+      <Link className="back" href="/usuario"><ArrowLeft size={16} />Volver a la bandeja</Link>
+      <h1>Nuevo ticket</h1>
+      <form className="panel sheet" onSubmit={create}>
+        <label>Asunto<input name="asunto" maxLength={200} required placeholder="Describe el problema en una frase" /></label>
+        <div className="pair">
+          <label>Tipo<select name="tipo">
+            <option>Soporte General</option><option>Problema Técnico</option><option>Consulta</option><option>Sugerencia</option>
+          </select></label>
+          <label>Prioridad<select name="prioridad_usuario" defaultValue="Media">
+            <option>Alta</option><option>Media</option><option>Baja</option>
+          </select></label>
+        </div>
+        <label>Sistema afectado (opcional)<input name="sistema_afectado" maxLength={150} placeholder="Ej. Catálogo de la biblioteca" /></label>
+        <label>Descripción<textarea name="descripcion" rows={5} maxLength={8000} required
+          placeholder="¿Qué ocurrió? ¿Cuándo empezó y a quién afecta?" /></label>
+        <p className="hint">Evita incluir contraseñas o datos personales.</p>
+        {error && <p className="error" role="alert">{error}</p>}
+        <button className="primary" type="submit" disabled={busy}><Send size={15} />{busy ? "Enviando…" : "Crear ticket"}</button>
+      </form>
+    </section>
   );
 }

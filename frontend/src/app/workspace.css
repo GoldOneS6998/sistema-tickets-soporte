@@ -1,0 +1,60 @@
+.brand { display: inline-flex; align-items: center; gap: 10px; color: white; font-size: 28px; letter-spacing: -1.3px; font-weight: 720; }
+.login { display: grid; grid-template-columns: 45% 1fr; min-height: 100dvh; background: white; }
+.intro { background: var(--navy); display: flex; flex-direction: column; justify-content: space-between; padding: clamp(36px, 6vw, 120px); color: white; }
+.intro h1 { font-size: clamp(40px, 4vw, 68px); line-height: 1.05; letter-spacing: -.05em; max-width: 14ch; }
+.intro p { font-size: 18px; color: #b8cada; max-width: 37ch; margin-top: 24px; }
+.intro .kicker { color: #69dfc9; letter-spacing: .15em; text-transform: uppercase; font-size: 12px; font-weight: 700; margin-bottom: 20px; }
+.intro > svg { width: 100%; }
+.access { display: grid; place-items: center; padding: 26px; }
+.access form { width: min(100%, 375px); }
+.access form h2 { font-size: 34px; }
+.access .hint { margin: 10px 0 32px; font-size: 16px; }
+.access input { padding-block: 13px; }
+.password { display: block; position: relative; }
+.password input { padding-right: 46px; }
+.password .icon { position: absolute; top: 7px; right: 8px; }
+.access .primary { width: 100%; padding: 15px; font-size: 16px; margin-top: 12px; }
+.workspace { display: grid; grid-template-columns: 225px minmax(0, 1fr); }
+.sidebar { position: sticky; height: 100dvh; top: 0; background: var(--navy); padding: 23px 15px; display: flex; flex-direction: column; }
+.sidebar .brand { margin-left: 15px; }
+.nav-title { margin: 52px 0 14px 14px; color: #93acc0; text-transform: uppercase; font-size: 10px; font-weight: 700; letter-spacing: .14em; }
+nav a { border-radius: 8px; margin-top: 5px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-size: 14px; font-weight: 540; color: #cfdfeb; }
+nav a:hover, .sidebar .icon:hover { background: #253c53; }
+nav [aria-current="page"] { background: #1d4350; color: #84f3d9; }
+.profile { display: flex; align-items: center; margin-top: auto; border-top: 1px solid #31455a; padding: 22px 3px 0; color: #fff; font-size: 13px; gap: 10px; }
+.profile strong { overflow-wrap: anywhere; }
+.avatar { flex: none; background: #c4f6eb; color: #08685f; display: grid; place-items: center; border-radius: 50%; width: 34px; height: 34px; font-weight: 700; font-size: 12px; }
+.profile small { margin-top: 2px; color: #a1b7c9; font-size: 12px; }
+.profile button { margin-left: auto; color: #c7d7e5; }
+.content { min-width: 0; }
+.topbar { display: flex; align-items: center; gap: 10px; min-height: 68px; padding-inline: 4%; background: white; border-bottom: 1px solid var(--line); color: var(--secondary); font-size: 14px; font-weight: 600; }
+.connection { margin-left: auto; display: flex; gap: 7px; align-items: center; color: var(--danger); font-size: 13px; }
+.live { color: var(--accent); }
+.topbar .mobile-logout { display: none; }
+.content main { width: min(92%, 1290px); margin: 34px auto; }
+.heading { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 25px; }
+.heading .primary, .heading .secondary, .heading .label { flex: none; }
+.heading .folio { display: block; margin-bottom: 8px; }
+@media (max-width: 1050px) {
+  .workspace { display: block; }
+  .sidebar { position: static; flex-direction: row; align-items: center; justify-content: space-between; height: auto; padding: 10px 4%; }
+  .sidebar .brand { margin: 0; font-size: 24px; }
+  .sidebar .brand svg { width: 28px; }
+  .nav-title, .profile { display: none; }
+  nav { display: flex; gap: 2px; }
+  nav a { margin: 0; gap: 6px; }
+  .topbar { min-height: 46px; }
+  .topbar .mobile-logout { display: inline-flex; }
+  .content main { margin: 24px auto; }
+}
+@media (max-width: 700px) {
+  .login { display: block; }
+  .intro { padding: 22px 26px; }
+  .intro > div, .intro > svg { display: none; }
+  .access { padding-top: 15vh; }
+  .heading { align-items: flex-start; flex-wrap: wrap; margin-bottom: 18px; gap: 10px; }
+  .heading .primary, .heading .secondary { font-size: 13px; padding: 8px 10px; }
+  nav a { font-size: 13px; padding: 10px 9px; }
+  nav a:nth-child(3) { display: none; }
+  .connection { font-size: 12px; }
+}

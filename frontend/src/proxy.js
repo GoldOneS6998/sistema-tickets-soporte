@@ -1,3 +1,4 @@
+import { origin } from "@/services/ticketsService";
 import { NextResponse } from "next/server";
 
 export async function proxy(request) {
@@ -6,7 +7,7 @@ export async function proxy(request) {
   let home;
   if (token) {
     try {
-      const res = await fetch("http://localhost:3001/api/auth/me", {
+      const res = await fetch(origin + "/api/auth/me", {
         headers: { cookie: "token=" + encodeURIComponent(token) },
         cache: "no-store",
         signal: AbortSignal.timeout(3000),

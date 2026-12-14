@@ -1,129 +1,62 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { Mail, Lock } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { api } from "@/services/ticketsService";
+import Brand from "@/components/Brand";
 
-export default function LoginPage() {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+export default function Login() {
+  const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const [busy, setBusy] = useState(false);
+  async function login(event) {
+    event.preventDefault();
+    setBusy(true);
     setError("");
-    setLoading(true);
-
     try {
-      const res = await fetch("http://localhost:3001/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.message || "Error al iniciar sesión");
-        return;
-      }
-      router.replace(data.usuario.rol === "ADMIN_TI" ? "/admin" : "/usuario");
-    } catch {
-      setError("No hay conexión con la API de soporte.");
-    } finally {
-      setLoading(false);
+      const body = Object.fromEntries(new FormData(event.currentTarget));
+      const { usuario } = await api("/auth/login", { method: "POST", body });
+      window.location.assign(usuario.rol === "ADMIN_TI" ? "/admin" : "/usuario");
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
     }
-  };
+  }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-black overflow-hidden">
-
-      {/* 🔥 Fondo animado tipo Apple Music */}
-      <motion.div
-        animate={{
-          background: [
-            "radial-gradient(circle at 20% 30%, #1e3a8a, transparent 50%)",
-            "radial-gradient(circle at 80% 70%, #7c3aed, transparent 50%)",
-            "radial-gradient(circle at 40% 80%, #0ea5e9, transparent 50%)",
-            "radial-gradient(circle at 20% 30%, #1e3a8a, transparent 50%)"
-          ]
-        }}
-        transition={{
-          duration: 15,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-        className="absolute inset-0 opacity-40 blur-3xl"
-      />
-
-      {/* Glow adicional */}
-      <div className="absolute w-[600px] h-[600px] bg-purple-600/20 rounded-full blur-[180px] animate-pulse" />
-
-      {/* Card */}
-      <motion.form
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        onSubmit={handleSubmit}
-        className="relative z-10 w-[380px] p-10 rounded-3xl bg-white/5 backdrop-blur-2xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.6)]"
-      >
-        <h1 className="text-3xl font-bold text-white text-center mb-8 tracking-wide">
-          Iniciar sesión
-        </h1>
-
-        {error && (
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-red-400 text-sm mb-4 text-center"
-          >
-            {error}
-          </motion.p>
-        )}
-
-        {/* Email */}
-        <div className="relative mb-5">
-          <Mail className="absolute left-4 top-3 text-white/40" size={18} />
-          <input
-            type="email"
-            autoComplete="email"
-            placeholder="Correo electrónico"
-            className="w-full pl-12 pr-4 py-3 rounded-xl bg-white/5 text-white placeholder-white/30 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+    <main className="login">
+      <section className="intro">
+        <Brand />
+        <div>
+          <p className="kicker">Soporte técnico</p>
+          <h1>Una conversación por incidencia.</h1>
+          <p>Consulta el estado de tus solicitudes y responde al equipo de TI desde la misma bandeja.</p>
         </div>
-
-        {/* Password */}
-        <div className="relative mb-6">
-          <Lock className="absolute left-4 top-3 text-white/40" size={18} />
-          <input
-            type="password"
-            autoComplete="current-password"
-            placeholder="Contraseña"
-            className="w-full pl-12 pr-4 py-3 rounded-xl bg-white/5 text-white placeholder-white/30 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-
-        {/* Botón */}
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold py-3 rounded-xl hover:scale-[1.03] active:scale-95 transition-all duration-300 shadow-lg shadow-indigo-900/40"
-        >
-          {loading ? "Ingresando..." : "Entrar"}
-        </button>
-
-        <p className="text-center text-white/30 text-xs mt-6 tracking-wide">
-          Sistema de Gestión de Tickets
-        </p>
-      </motion.form>
-    </div>
+        <svg aria-hidden="true" viewBox="0 0 540 190" fill="none" strokeWidth="2">
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(i =>
+            <path key={i} stroke={i < 8 ? "#50d9bf" : "#7a9cf5"} opacity={1 - i / 19}
+              d={"M-15 " + (45 + 10 * i) + " Q 70 " + (42 + 10 * i) + " 125 115 T 265 " + (74 + i * 8) + " T 405 75 T 560 " + (30 + 10 * i)} />
+          )}
+        </svg>
+      </section>
+      <section className="access">
+        <form onSubmit={login}>
+          <h2>Iniciar sesión</h2>
+          <p className="hint">Usa el correo de tu departamento.</p>
+          <label>Correo electrónico
+            <input type="email" name="email" placeholder="nombre@institucion.edu" autoComplete="username" required />
+          </label>
+          <label>Contraseña
+            <span className="password">
+              <input type={visible ? "text" : "password"} name="password" autoComplete="current-password" required />
+              <button className="icon" type="button" aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
+                onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+            </span>
+          </label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="primary" type="submit" disabled={busy}>{busy ? "Ingresando…" : "Entrar"} <ArrowRight size={17} /></button>
+        </form>
+      </section>
+    </main>
   );
 }

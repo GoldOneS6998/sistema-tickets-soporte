@@ -1,131 +1,26 @@
-const API_URL = "http://localhost:3001/api";
+const origin = process.env.NEXT_PUBLIC_API_ORIGIN || "http://localhost:3001";
+export { origin };
 
-/* ===============================
-   ADMIN TI
-=============================== */
-
-// Obtener todos los tickets
-export async function getAllTickets() {
-  const res = await fetch(`${API_URL}/tickets`, {
+export async function api(path, { method = "GET", body, signal } = {}) {
+  const response = await fetch(origin + "/api" + path, {
+    method,
     credentials: "include",
+    cache: "no-store",
+    signal: signal ?? AbortSignal.timeout(15000),
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  }).catch(error => {
+    if (error.name === "AbortError") throw error;
+    throw new Error("No se pudo conectar con el servidor de soporte.");
   });
-
-  if (!res.ok) {
-    throw new Error("No se pudieron cargar los tickets");
+  const data = await response.json();
+  if (response.status === 401 && !path.startsWith("/auth/login")) {
+    window.location.replace("/login");
   }
-
-  return res.json();
+  if (!response.ok) throw new Error(data.message || "No se pudo completar la operación.");
+  return data;
 }
 
-// Obtener ticket por ID
-export async function getTicketById(id) {
-  const res = await fetch(`${API_URL}/tickets/${id}`, {
-    credentials: "include",
-  });
-
-  if (!res.ok) {
-    throw new Error("Error al cargar el ticket");
-  }
-
-  return res.json();
-}
-
-// Actualizar estado del ticket
-export async function updateEstado(id, estado) {
-  const res = await fetch(`${API_URL}/tickets/${id}/estado`, {
-    method: "PATCH",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ estado }),
-  });
-
-  if (!res.ok) {
-    throw new Error("Error al actualizar el estado del ticket");
-  }
-
-  return res.json();
-}
-
-// Responder ticket (TI)
-export async function responderTicket(id, contenido) {
-  const res = await fetch(`${API_URL}/tickets/${id}/responder`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ contenido }),
-  });
-
-  if (!res.ok) {
-    throw new Error("Error al enviar la respuesta");
-  }
-
-  return res.json();
-}
-
-// Historial de estados
-export async function getHistorialEstados(id) {
-  const res = await fetch(`${API_URL}/tickets/${id}/historial`, {
-    credentials: "include",
-  });
-
-  if (!res.ok) {
-    throw new Error("Error al cargar historial");
-  }
-
-  return res.json();
-}
-
-/* ===============================
-   USUARIO / DEPARTAMENTO
-=============================== */
-
-// Obtener mis tickets
-export async function obtenerMisTickets() {
-  const res = await fetch(`${API_URL}/usuario/mis-tickets`, {
-    credentials: "include",
-  });
-
-  if (!res.ok) {
-    throw new Error("Error al obtener tickets");
-  }
-
-  return res.json();
-}
-
-// Obtener detalle de mi ticket
-export async function obtenerDetalleTicket(id) {
-  const res = await fetch(`${API_URL}/usuario/tickets/${id}`, {
-    credentials: "include",
-  });
-
-  if (!res.ok) {
-    throw new Error("Error al obtener detalle");
-  }
-
-  return res.json();
-}
-
-// Responder ticket (Usuario)
-export async function responderTicketUsuario(id, contenido) {
-  const res = await fetch(
-    `${API_URL}/usuario/tickets/${id}/responder`,
-    {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ contenido }),
-    }
-  );
-
-  if (!res.ok) {
-    throw new Error("Error al responder");
-  }
-
-  return res.json();
+export function ticketPath(admin, id) {
+  return (admin ? "/tickets/" : "/usuario/tickets/") + encodeURIComponent(id);
 }
